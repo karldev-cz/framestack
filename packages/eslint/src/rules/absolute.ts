@@ -1,21 +1,33 @@
 import type { Rule } from "eslint";
 
-import { onImport } from "../paths.js";
+import { inside, onImport } from "../paths.js";
+import { resolveSettings } from "../settings.js";
 
-/** Require `~/` imports instead of climbing out of a folder with `../`. */
+/** Require alias imports such as `~/` instead of climbing out of a folder with `../`. */
 export const absoluteImports: Rule.RuleModule = {
   meta: {
     type: "suggestion",
-    docs: { description: "Import through ~/ instead of ../" },
-    messages: { parent: "Import '{{source}}' through ~/ instead of ../." },
+    docs: { description: "Import through the alias instead of ../" },
+    messages: {
+      parent: "Import '{{source}}' through {{alias}} instead of ../.",
+      outside:
+        "'{{source}}' is outside the source root; import it as a package instead of through ../.",
+    },
     schema: [],
   },
   create(context) {
-    return onImport(context, (node) => {
+    const settings = resolveSettings(context);
+    const { alias, sourceRoot } = settings;
+
+    return onImport(context, settings, (node, target) => {
       const source = (node as { value?: unknown }).value;
 
       if (typeof source === "string" && source.startsWith("../")) {
-        context.report({ node, messageId: "parent", data: { source } });
+        // The alias only reaches files below the source root.
+        const messageId =
+          inside(sourceRoot, target) === undefined ? "outside" : "parent";
+
+        context.report({ node, messageId, data: { source, alias } });
       }
     });
   },

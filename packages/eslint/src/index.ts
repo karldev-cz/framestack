@@ -9,7 +9,9 @@ import { noConventionImports } from "./rules/conventions.js";
 import { filenames } from "./rules/filenames.js";
 import { importScope } from "./rules/scope.js";
 
-/** framestack's layout rules for src/. */
+export type { FramestackSettings } from "./settings.js";
+
+/** framestack's layout rules, configurable through `settings.framestack`. */
 export const plugin: ESLint.Plugin = {
   meta: { name: "@opentyped/framestack-eslint" },
   rules: {
