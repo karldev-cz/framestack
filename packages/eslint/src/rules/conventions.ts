@@ -3,7 +3,7 @@ import { basename, relative, resolve } from "node:path";
 import { conventions, inside, onImport, segments, stem } from "../paths.js";
 import { resolveSettings } from "../settings.js";
 
-// Styles, images, and other files Expo does not route: any extension but a script's or a platform's.
+// Styles, images, and other files the mobile router ignores: any extension but a script's or a platform's.
 const asset = /\.(?!([cm]?[jt]sx?|ios|android|native|web)$)[a-z0-9]+$/;
 
 /** Forbid importing page, layout, middleware, and other route files. */
@@ -14,7 +14,8 @@ export const noConventionImports: Rule.RuleModule = {
     messages: {
       convention:
         "'{{name}}' is a route file loaded by the router; move shared code into a _private folder or {{lib}}.",
-      expo: "'{{name}}' is a route file loaded by the router; move shared code out of the route directory.",
+      mobile:
+        "'{{name}}' is a route file loaded by the router; move shared code out of the route directory.",
     },
     schema: [],
   },
@@ -34,10 +35,10 @@ export const noConventionImports: Rule.RuleModule = {
 
       const file = basename(target);
 
-      // Every script in Expo's route directory is a route, even below _private folders.
-      if (router === "expo") {
+      // Every script in a mobile route directory is a route, even below _private folders.
+      if (router === "mobile") {
         if (!asset.test(file)) {
-          context.report({ node, messageId: "expo", data: { name: file } });
+          context.report({ node, messageId: "mobile", data: { name: file } });
         }
 
         return;

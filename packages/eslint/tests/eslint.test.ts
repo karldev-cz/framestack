@@ -129,15 +129,15 @@ tester.run("import-scope with ~/", rules["import-scope"] as never, {
   ],
 });
 
-/** An Expo app in a monorepo. */
-const expo = {
+/** A mobile app in a monorepo. */
+const settings = {
   sourceRoot: "apps/mobile",
   alias: "@/",
-  router: "expo",
+  router: "mobile",
   filenames: "snake_case",
 } satisfies FramestackSettings;
 const mobile = new RuleTester({
-  settings: { framestack: expo },
+  settings: { framestack: settings },
   languageOptions: { parser: tseslint.parser },
 });
 
@@ -175,7 +175,7 @@ mobile.run("mobile filenames", rules.filenames as never, {
     ["apps/mobile/app/(home,signIn)/index.tsx", "folder"],
     ["apps/mobile/app/[userId]/index.tsx", "folder"],
     ["apps/mobile/app/[userId].tsx", "file"],
-    // Expo exceptions must not leak outside the route tree.
+    // Mobile exceptions must not leak outside the route tree.
     ["apps/mobile/components/(home,search)/card.tsx", "folder"],
     ["apps/mobile/components/_layout.tsx", "file"],
     ["apps/mobile/components/+not-found.tsx", "file"],
@@ -221,7 +221,7 @@ mobile.run("mobile route imports", rules["no-convention-imports"] as never, {
   ].map((source) => ({
     code: source,
     filename: at("apps/mobile/components/card.tsx"),
-    errors: [{ messageId: "expo" }],
+    errors: [{ messageId: "mobile" }],
   })),
 });
 
@@ -352,7 +352,7 @@ it("settings apply only to the files of their config block", () => {
         "framestack/absolute-imports": "error",
       },
     },
-    { files: ["apps/mobile/**"], settings: { framestack: expo } },
+    { files: ["apps/mobile/**"], settings: { framestack: settings } },
   ];
   const lint = (path: string) =>
     new Linter()
@@ -385,8 +385,8 @@ it("invalid settings name the setting and its choices", () => {
     /settings\.framestack\.filenames must be single-word or snake_case, not "kebab-case"/,
   );
   assert.throws(
-    () => lint({ router: "Expo" }),
-    /settings\.framestack\.router must be framestack or expo, not "Expo"/,
+    () => lint({ router: "Mobile" }),
+    /settings\.framestack\.router must be framestack or mobile, not "Mobile"/,
   );
   assert.throws(
     () => lint({ alias: "@" }),

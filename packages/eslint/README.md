@@ -10,7 +10,7 @@ export default defineConfig([...framestack]);
 
 ## Other layouts
 
-The config above checks `src/`. To check another folder, such as an Expo app in a monorepo, use the plugin with `settings.framestack`:
+The config above checks `src/`. To check another folder, such as a mobile app in a monorepo, use the plugin with `settings.framestack`:
 
 ```js
 import { plugin as framestack } from "@opentyped/framestack-eslint";
@@ -26,7 +26,7 @@ export default defineConfig([
       framestack: {
         sourceRoot: "apps/mobile",
         alias: "@/",
-        router: "expo",
+        router: "mobile",
         filenames: "snake_case",
       },
     },
@@ -40,10 +40,10 @@ export default defineConfig([
 ]);
 ```
 
-| Setting        | Default         | Meaning                                                   |
-| -------------- | --------------- | --------------------------------------------------------- |
-| `sourceRoot`   | `"src"`         | Source directory, relative to where ESLint runs           |
-| `appDirectory` | `"app"`         | Route directory, relative to `sourceRoot`                 |
-| `alias`        | `"~/"`          | Import prefix for `sourceRoot`, with its trailing slash   |
-| `router`       | `"framestack"`  | `"framestack"` or `"expo"`, where every script is a route |
-| `filenames`    | `"single-word"` | `"single-word"` or `"snake_case"`                         |
+| Setting        | Default         | Meaning                                                     |
+| -------------- | --------------- | ----------------------------------------------------------- |
+| `sourceRoot`   | `"src"`         | Source directory, relative to where ESLint runs             |
+| `appDirectory` | `"app"`         | Route directory, relative to `sourceRoot`                   |
+| `alias`        | `"~/"`          | Import prefix for `sourceRoot`, with its trailing slash     |
+| `router`       | `"framestack"`  | `"framestack"`, or `"mobile"` for Expo Router's route files |
+| `filenames`    | `"single-word"` | `"single-word"` or `"snake_case"`                           |

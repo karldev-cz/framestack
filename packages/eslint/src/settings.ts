@@ -1,7 +1,7 @@
 import type { Rule } from "eslint";
 import { resolve } from "node:path";
 
-const routers = ["framestack", "expo"] as const;
+const routers = ["framestack", "mobile"] as const;
 const styles = ["single-word", "snake_case"] as const;
 
 /** Where the layout rules look and what they expect, from ESLint's `settings.framestack`. */
@@ -12,7 +12,7 @@ export interface FramestackSettings {
   appDirectory?: string;
   /** Import prefix for `sourceRoot`, with its trailing slash; default `~/`. */
   alias?: string;
-  /** Whose route files to expect; default `framestack`. */
+  /** Which route files to expect, `mobile` being Expo Router's; default `framestack`. */
   router?: (typeof routers)[number];
   /** How files and folders are named; default `single-word`. */
   filenames?: (typeof styles)[number];

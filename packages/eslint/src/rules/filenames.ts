@@ -12,9 +12,9 @@ function style(description: string, word: string) {
     folder: new RegExp(`^(${word}|_${word}|\\(${word}\\)|${param})$`),
     // Files: `name.ext` or a test `name_test.ext`; extensions are lowercase too.
     file: new RegExp(`^${word}(_test)?(\\.[a-z0-9]+)+$`),
-    // Expo folders that share routes between groups: `(home,search)`.
+    // Mobile folders that share routes between groups: `(home,search)`.
     group: new RegExp(`^\\(${word}(,${word})+\\)$`),
-    // Expo route files: `_layout.tsx`, `+html.tsx`, `[id].tsx`, `users+api.ts`.
+    // Mobile route files: `_layout.tsx`, `+html.tsx`, `[id].tsx`, `users+api.ts`.
     route: new RegExp(
       `^(_layout|\\+(not-found|html|native-intent|middleware)|${param}|(${word}|${param})\\+api)(\\.[a-z0-9]+)+$`,
     ),
@@ -54,14 +54,14 @@ export const filenames: Rule.RuleModule = {
           return;
         }
 
-        const expo =
-          router === "expo" &&
+        const mobile =
+          router === "mobile" &&
           inside(appDirectory, context.filename) !== undefined;
         const parts = segments(path);
         const name = parts.pop()!;
 
         for (const part of parts) {
-          if (!folder.test(part) && !(expo && group.test(part))) {
+          if (!folder.test(part) && !(mobile && group.test(part))) {
             context.report({
               node,
               messageId: "folder",
@@ -72,7 +72,7 @@ export const filenames: Rule.RuleModule = {
 
         const valid = parts[0] === "models" ? model : file;
 
-        if (!valid.test(name) && !(expo && route.test(name))) {
+        if (!valid.test(name) && !(mobile && route.test(name))) {
           context.report({
             node,
             messageId: "file",
