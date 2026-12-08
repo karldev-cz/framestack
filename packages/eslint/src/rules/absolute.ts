@@ -22,13 +22,18 @@ export const absoluteImports: Rule.RuleModule = {
     return onImport(context, settings, (node, target) => {
       const source = (node as { value?: unknown }).value;
 
-      if (typeof source === "string" && source.startsWith("../")) {
-        // The alias only reaches files below the source root.
-        const messageId =
-          inside(sourceRoot, target) === undefined ? "outside" : "parent";
-
-        context.report({ node, messageId, data: { source, alias } });
+      if (typeof source !== "string" || !source.startsWith("../")) {
+        return;
       }
+
+      // The alias only reaches files below the source root.
+      const isReachable = inside(sourceRoot, target) !== undefined;
+
+      context.report({
+        node,
+        messageId: isReachable ? "parent" : "outside",
+        data: { source, alias },
+      });
     });
   },
 };
