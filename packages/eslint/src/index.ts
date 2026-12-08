@@ -11,7 +11,7 @@ import { importScope } from "./rules/scope.js";
 
 export type { FramestackSettings } from "./settings.js";
 
-/** framestack's layout rules, configurable through `settings.framestack`. */
+/** framestack's layout rules for src/, or for `settings.framestack`. */
 export const plugin: ESLint.Plugin = {
   meta: { name: "@opentyped/framestack-eslint" },
   rules: {

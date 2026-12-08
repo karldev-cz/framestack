@@ -1,7 +1,6 @@
 import type { Rule } from "eslint";
 import { dirname } from "node:path";
-import { inside, onImport, segments } from "../paths.js";
-import { resolveSettings } from "../settings.js";
+import { appOf, inside, onImport, segments } from "../paths.js";
 
 /** The route folder a module belongs to: its folder without trailing `_private` parts. */
 function scopeOf(path: string): string[] {
@@ -12,9 +11,9 @@ function scopeOf(path: string): string[] {
 }
 
 /**
- * Inside the route directory, a module may import only from its own folder or its
+ * Inside src/app, a module may import only from its own route folder or its
  * ancestors: deeper code may use shallower code, never the reverse or a sibling.
- * Code outside the route directory never imports from it.
+ * Code outside src/app never imports from it.
  */
 export const importScope: Rule.RuleModule = {
   meta: {
@@ -28,11 +27,10 @@ export const importScope: Rule.RuleModule = {
     schema: [],
   },
   create(context) {
-    const settings = resolveSettings(context);
-    const app = settings.appDirectory;
+    const app = appOf(context);
     const importer = inside(app, context.filename);
 
-    return onImport(context, settings, (node, target) => {
+    return onImport(context, (node, target) => {
       const path = inside(app, target);
 
       if (path === undefined) {

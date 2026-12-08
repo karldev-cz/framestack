@@ -1,7 +1,7 @@
 import type { Rule } from "eslint";
 import type { Node } from "estree";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
-import type { FramestackSettings } from "./settings.js";
+import { settingsOf } from "./settings.js";
 
 /** Route convention files; the router loads them, nothing imports them. */
 export const conventions = new Set([
@@ -35,12 +35,17 @@ export function stem(name: string): string {
   return name.split(".")[0]!;
 }
 
-/** Report every relative or aliased import, re-export, dynamic import, and import type with its resolved path. */
+/** The app directory of the linted project (`src/app` by default). */
+export function appOf(context: Rule.RuleContext): string {
+  return resolve(settingsOf(context).sourceRoot, "app");
+}
+
+/** Report every relative or aliased import, re-export, and dynamic import with its resolved path. */
 export function onImport(
   context: Rule.RuleContext,
-  { alias, sourceRoot }: Required<FramestackSettings>,
   check: (node: Node, target: string) => void,
 ): Rule.RuleListener {
+  const { alias, sourceRoot } = settingsOf(context);
   const visit = (node: Node, source: unknown) => {
     if (typeof source !== "string") {
       return;
@@ -60,8 +65,5 @@ export function onImport(
       node.source && visit(node.source, node.source.value),
     ImportExpression: (node) =>
       node.source.type === "Literal" && visit(node.source, node.source.value),
-    // TypeScript's `import("…").Type`.
-    "TSImportType > Literal.source": (node: Node) =>
-      visit(node, (node as { value?: unknown }).value),
   };
 }
